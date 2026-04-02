@@ -1,0 +1,28 @@
+import 'package:chrononote/features/editor/presentation/editor_screen.dart';
+import 'package:chrononote/features/notes/presentation/notes_list_screen.dart';
+import 'package:chrononote/features/settings/presentation/settings_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/notes',
+    routes: [
+      GoRoute(
+        path: '/notes',
+        builder: (context, state) => const NotesListScreen(),
+      ),
+      GoRoute(
+        path: '/editor/:id',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return EditorScreen(noteId: id);
+        },
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+    ],
+  );
+});
