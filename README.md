@@ -17,6 +17,7 @@ ChronoNote 是一个 Android-first 的 Flutter 便签应用，目标是还原纸
 - 首页、编辑页、设置页、分类弹层的完整主流程
 - SQLite 本地持久化
 - 新建便签、自动保存、返回前强制保存、空白便签自动清理
+- 首页便签列表支持纸张式卡片样式、相对时间加具体时间展示
 - 列表搜索、置顶、收藏、更新时间展示
 - 分类筛选、分类分配、分类管理弹层
 - 图片插入、预览、删除、长按拖拽调整位置
@@ -61,6 +62,7 @@ flutter test
 
 当前仓库已包含这些测试：
 
+- `test/date_time_utils_test.dart`
 - `test/editor_block_test.dart`
 - `test/notes_list_screen_test.dart`
 - `test/summary_utils_test.dart`

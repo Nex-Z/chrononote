@@ -2,6 +2,7 @@ import 'package:chrononote/app/providers.dart';
 import 'package:chrononote/domain/models/category.dart';
 import 'package:chrononote/domain/models/note.dart';
 import 'package:chrononote/features/notes/presentation/notes_list_screen.dart';
+import 'package:chrononote/shared/utils/date_time_utils.dart';
 import 'package:chrononote/shared/utils/summary_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +14,14 @@ void main() {
   late FakeCategoryRepository categoryRepository;
   late FakeNoteRepository noteRepository;
   late FakeImageRepository imageRepository;
+  late DateTime updatedAt;
 
   setUp(() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    updatedAt = today
+        .subtract(const Duration(days: 3))
+        .add(const Duration(hours: 12));
     categoryRepository = FakeCategoryRepository(
       categories: [
         Category(
@@ -38,7 +45,7 @@ void main() {
           isStarred: false,
           isDeleted: false,
           createdAt: DateTime(2026, 4, 2, 8),
-          updatedAt: DateTime(2026, 4, 2, 9),
+          updatedAt: updatedAt,
         ),
       ],
     );
@@ -62,6 +69,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('需要搜索的内容'), findsOneWidget);
+    expect(find.text('3天前'), findsOneWidget);
+    expect(find.text(DateTimeUtils.formatDisplay(updatedAt)), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '搜索');
     await tester.pumpAndSettle();

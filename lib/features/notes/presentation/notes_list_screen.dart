@@ -294,88 +294,204 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final relativeTime = DateTimeUtils.formatRelative(note.updatedAt);
+    final displayTime = DateTimeUtils.formatDisplay(note.updatedAt);
+    final summaryStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
+      color: AppColors.brown800,
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+      height: 1.2,
+    );
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: AppColors.card.withValues(alpha: 0.97),
-            borderRadius: BorderRadius.zero,
-            border: Border.all(
-              color: AppColors.brown900.withValues(alpha: 0.08),
-            ),
-            boxShadow: [
-              BoxShadow(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: AppColors.card.withValues(alpha: 0.97),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
                 color: AppColors.brown900.withValues(alpha: 0.08),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
               ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 7, 10, 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        DateTimeUtils.formatDisplay(note.updatedAt),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(fontSize: 11),
-                      ),
-                    ),
-                    _NoteActionButton(
-                      icon: Icons.push_pin_rounded,
-                      active: note.isPinned,
-                      activeColor: AppColors.brown500,
-                      onTap: onTogglePin,
-                    ),
-                    const SizedBox(width: 2),
-                    _NoteActionButton(
-                      icon: Icons.star_rounded,
-                      active: note.isStarred,
-                      activeColor: AppColors.gold500,
-                      onTap: onToggleStar,
-                    ),
-                    if (note.imageCount > 0) ...[
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.image_outlined,
-                        size: 14,
-                        color: AppColors.textPlaceholder,
-                      ),
-                    ],
-                  ],
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.brown900.withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-              Divider(height: 1, color: AppColors.line.withValues(alpha: 0.75)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        note.summary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: AppColors.brown800,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          height: 1.2,
+              ],
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _NoteCardAccent(),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 8, 10, 6),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      relativeTime,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            fontSize: 12,
+                                            height: 1,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textSub,
+                                          ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        displayTime,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              fontSize: 11,
+                                              height: 1,
+                                              color: AppColors.textPlaceholder,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              _NoteActionButton(
+                                icon: Icons.push_pin_rounded,
+                                active: note.isPinned,
+                                activeColor: AppColors.brown500,
+                                onTap: onTogglePin,
+                              ),
+                              const SizedBox(width: 2),
+                              _NoteActionButton(
+                                icon: Icons.star_rounded,
+                                active: note.isStarred,
+                                activeColor: AppColors.gold500,
+                                onTap: onToggleStar,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                        Divider(
+                          height: 1,
+                          color: AppColors.line.withValues(alpha: 0.75),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  note.summary,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: summaryStyle,
+                                ),
+                              ),
+                              if (note.imageCount > 0) ...[
+                                const SizedBox(width: 10),
+                                Icon(
+                                  Icons.image_outlined,
+                                  size: summaryStyle?.fontSize ?? 15,
+                                  color: AppColors.textSub,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 42),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NoteCardAccent extends StatelessWidget {
+  const _NoteCardAccent();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFFF4EBDD).withValues(alpha: 0.98),
+              const Color(0xFFE7DAC3).withValues(alpha: 0.96),
+            ],
+          ),
+          border: Border(
+            right: BorderSide(color: AppColors.line.withValues(alpha: 0.88)),
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: 6,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 1,
+                color: Colors.white.withValues(alpha: 0.55),
+              ),
+            ),
+            Positioned(
+              left: 10,
+              top: 15,
+              child: Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFF9F4EC),
+                  border: Border.all(
+                    color: AppColors.line.withValues(alpha: 0.9),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.brown900.withValues(alpha: 0.06),
+                      blurRadius: 2,
+                    ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Positioned(
+              left: 9,
+              right: 9,
+              top: 34,
+              child: Container(
+                height: 3,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
