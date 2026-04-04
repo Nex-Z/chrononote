@@ -35,6 +35,14 @@ class NotesListScreen extends ConsumerWidget {
         );
     final notesAsync = ref.watch(notesListProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
+    final categoryNoteCounts = ref.watch(categoryNoteCountsProvider).maybeWhen(
+      data: (value) => value,
+      orElse: () => const <int, int>{},
+    );
+    final allNotesCount = ref.watch(allNotesCountProvider).maybeWhen(
+      data: (value) => value,
+      orElse: () => 0,
+    );
     final categories = categoriesAsync.valueOrNull ?? const [];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -65,6 +73,8 @@ class NotesListScreen extends ConsumerWidget {
                             ref: ref,
                             mode: CategorySheetMode.filter,
                             categories: categories,
+                            categoryNoteCounts: categoryNoteCounts,
+                            allNotesCount: allNotesCount,
                             activeFilter: activeFilter,
                             onSelectFilter: (filter) {
                               return ref

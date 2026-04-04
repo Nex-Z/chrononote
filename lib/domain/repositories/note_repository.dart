@@ -7,6 +7,8 @@ abstract class NoteRepository {
     String query = '',
   });
 
+  Stream<List<Note>> watchDeletedNotes({String query = ''});
+
   Stream<Note?> watchNoteById(int id);
 
   Future<Note?> getNoteById(int id);
@@ -24,4 +26,8 @@ abstract class NoteRepository {
   Future<void> toggleStar(int id);
 
   Future<void> softDeleteNote(int id);
+
+  Future<void> restoreNote(int id);
+
+  Future<void> permanentlyDeleteNote(int id);
 }

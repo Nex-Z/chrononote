@@ -1,5 +1,6 @@
 import 'package:chrononote/features/editor/presentation/editor_screen.dart';
 import 'package:chrononote/features/notes/presentation/notes_list_screen.dart';
+import 'package:chrononote/features/recycle_bin/presentation/recycle_bin_screen.dart';
 import 'package:chrononote/features/settings/presentation/settings_screen.dart';
 import 'package:chrononote/features/splash/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notes',
         builder: (context, state) => const NotesListScreen(),
+      ),
+      GoRoute(
+        path: '/recycle-bin',
+        builder: (context, state) => const RecycleBinScreen(),
       ),
       GoRoute(
         path: '/editor/:id',

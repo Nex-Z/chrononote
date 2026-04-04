@@ -380,6 +380,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   Future<void> _assignCategory(List<Category> categories) async {
+    final categoryNoteCounts = ref.read(categoryNoteCountsProvider).maybeWhen(
+      data: (value) => value,
+      orElse: () => const <int, int>{},
+    );
+    final allNotesCount = ref.read(allNotesCountProvider).maybeWhen(
+      data: (value) => value,
+      orElse: () => 0,
+    );
     final activeFilter = _draft?.categoryId == null
         ? const CategoryFilter.all()
         : CategoryFilter.custom(
@@ -391,6 +399,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       ref: ref,
       mode: CategorySheetMode.assign,
       categories: categories,
+      categoryNoteCounts: categoryNoteCounts,
+      allNotesCount: allNotesCount,
       activeFilter: activeFilter,
       onSelectCategory: (category) async {
         if (_draft == null) {

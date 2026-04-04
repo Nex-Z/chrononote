@@ -5,6 +5,7 @@ import 'package:chrononote/features/notes/application/notes_providers.dart';
 import 'package:chrononote/shared/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 enum CategorySheetMode { filter, assign }
 
@@ -13,6 +14,8 @@ Future<void> showCategorySheet({
   required WidgetRef ref,
   required CategorySheetMode mode,
   required List<Category> categories,
+  Map<int, int> categoryNoteCounts = const <int, int>{},
+  int allNotesCount = 0,
   required CategoryFilter activeFilter,
   Future<void> Function(CategoryFilter filter)? onSelectFilter,
   Future<void> Function(Category? category)? onSelectCategory,
@@ -25,6 +28,8 @@ Future<void> showCategorySheet({
       return _CategorySheet(
         mode: mode,
         categories: categories,
+        categoryNoteCounts: categoryNoteCounts,
+        allNotesCount: allNotesCount,
         activeFilter: activeFilter,
         ref: ref,
         onSelectFilter: onSelectFilter,
@@ -38,6 +43,8 @@ class _CategorySheet extends StatefulWidget {
   const _CategorySheet({
     required this.mode,
     required this.categories,
+    required this.categoryNoteCounts,
+    required this.allNotesCount,
     required this.activeFilter,
     required this.ref,
     this.onSelectFilter,
@@ -46,6 +53,8 @@ class _CategorySheet extends StatefulWidget {
 
   final CategorySheetMode mode;
   final List<Category> categories;
+  final Map<int, int> categoryNoteCounts;
+  final int allNotesCount;
   final CategoryFilter activeFilter;
   final WidgetRef ref;
   final Future<void> Function(CategoryFilter filter)? onSelectFilter;
@@ -91,6 +100,7 @@ class _CategorySheetState extends State<_CategorySheet> {
             if (widget.mode == CategorySheetMode.filter) ...[
               _StaticSheetItem(
                 title: '全部便签',
+                count: widget.allNotesCount,
                 trailing: widget.activeFilter.isAll ? '✓' : null,
                 onTap: () async {
                   await widget.onSelectFilter?.call(const CategoryFilter.all());
@@ -99,6 +109,7 @@ class _CategorySheetState extends State<_CategorySheet> {
               ),
               _StaticSheetItem(
                 title: '加星便签',
+                count: null,
                 trailing: widget.activeFilter.isStarred ? '✓' : null,
                 onTap: () async {
                   await widget.onSelectFilter?.call(
@@ -109,17 +120,18 @@ class _CategorySheetState extends State<_CategorySheet> {
               ),
               _StaticSheetItem(
                 title: '回收站',
-                trailing: '占位',
+                count: null,
+                trailing: '›',
                 onTap: () {
+                  final router = GoRouter.of(context);
                   Navigator.of(context).pop();
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('回收站首版仅保留入口占位')));
+                  router.push('/recycle-bin');
                 },
               ),
             ] else ...[
               _StaticSheetItem(
                 title: '全部便签',
+                count: widget.allNotesCount,
                 trailing: widget.activeFilter.isAll ? '✓' : null,
                 onTap: () async {
                   await widget.onSelectCategory?.call(null);
@@ -130,6 +142,7 @@ class _CategorySheetState extends State<_CategorySheet> {
             ...widget.categories.map(
               (category) => _StaticSheetItem(
                 title: category.name,
+                count: widget.categoryNoteCounts[category.id] ?? 0,
                 trailing: _resolveTrailing(category),
                 onTap: () async {
                   if (_editMode) {
@@ -289,11 +302,13 @@ class _CategorySheetState extends State<_CategorySheet> {
 class _StaticSheetItem extends StatelessWidget {
   const _StaticSheetItem({
     required this.title,
+    this.count,
     this.trailing,
     required this.onTap,
   });
 
   final String title;
+  final int? count;
   final String? trailing;
   final VoidCallback onTap;
 
@@ -307,11 +322,28 @@ class _StaticSheetItem extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w400),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                  if (count != null) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '$count',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSub,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             if (trailing != null)

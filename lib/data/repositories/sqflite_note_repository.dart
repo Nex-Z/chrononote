@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:chrononote/data/database/app_database.dart';
 import 'package:chrononote/data/repositories/change_bus.dart';
 import 'package:chrononote/domain/models/category_filter.dart';
@@ -25,6 +27,12 @@ class SqfliteNoteRepository implements NoteRepository {
     yield* _changeBus.stream.asyncMap(
       (_) => _loadNotes(filter: filter, query: query),
     );
+  }
+
+  @override
+  Stream<List<Note>> watchDeletedNotes({String query = ''}) async* {
+    yield await _loadDeletedNotes(query: query);
+    yield* _changeBus.stream.asyncMap((_) => _loadDeletedNotes(query: query));
   }
 
   @override
@@ -136,6 +144,39 @@ class SqfliteNoteRepository implements NoteRepository {
     await _persistNote(note.copyWith(isDeleted: true));
   }
 
+  @override
+  Future<void> restoreNote(int id) async {
+    final note = await getNoteById(id);
+    if (note == null || !note.isDeleted) {
+      return;
+    }
+    await _persistNote(note.copyWith(isDeleted: false));
+  }
+
+  @override
+  Future<void> permanentlyDeleteNote(int id) async {
+    final db = await _database.instance;
+    final imageRows = await db.query(
+      'note_images',
+      columns: ['local_path'],
+      where: 'note_id = ?',
+      whereArgs: [id],
+    );
+    await db.delete('note_images', where: 'note_id = ?', whereArgs: [id]);
+    await db.delete('notes', where: 'id = ?', whereArgs: [id]);
+    for (final row in imageRows) {
+      final localPath = row['local_path'] as String?;
+      if (localPath == null || localPath.isEmpty) {
+        continue;
+      }
+      final file = File(localPath);
+      if (file.existsSync()) {
+        await file.delete();
+      }
+    }
+    _changeBus.notify();
+  }
+
   Future<Note> _persistNote(Note note) async {
     final db = await _database.instance;
     final now = DateTime.now();
@@ -191,6 +232,30 @@ class SqfliteNoteRepository implements NoteRepository {
       WHERE ${whereClauses.join(' AND ')}
       GROUP BY n.id
       ORDER BY n.is_pinned DESC, n.updated_at DESC
+    ''', args);
+
+    return rows.map((row) => Note.fromMap(row)).toList(growable: false);
+  }
+
+  Future<List<Note>> _loadDeletedNotes({required String query}) async {
+    final db = await _database.instance;
+    final whereClauses = <String>['n.is_deleted = 1'];
+    final args = <Object?>[];
+
+    final trimmedQuery = query.trim();
+    if (trimmedQuery.isNotEmpty) {
+      whereClauses.add('(n.summary LIKE ? OR n.plain_text LIKE ?)');
+      final wildcard = '%$trimmedQuery%';
+      args.addAll([wildcard, wildcard]);
+    }
+
+    final rows = await db.rawQuery('''
+      SELECT n.*, COALESCE(COUNT(i.id), 0) AS image_count
+      FROM notes n
+      LEFT JOIN note_images i ON i.note_id = n.id
+      WHERE ${whereClauses.join(' AND ')}
+      GROUP BY n.id
+      ORDER BY n.updated_at DESC
     ''', args);
 
     return rows.map((row) => Note.fromMap(row)).toList(growable: false);

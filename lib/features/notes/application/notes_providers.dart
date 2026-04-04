@@ -27,6 +27,28 @@ final notesListProvider = StreamProvider<List<Note>>((ref) {
   return repository.watchNotes(filter: filter, query: query);
 });
 
+final categoryNoteCountsProvider = StreamProvider<Map<int, int>>((ref) {
+  final repository = ref.watch(noteRepositoryProvider);
+  return repository.watchNotes(filter: const CategoryFilter.all()).map((notes) {
+    final counts = <int, int>{};
+    for (final note in notes) {
+      final categoryId = note.categoryId;
+      if (categoryId == null) {
+        continue;
+      }
+      counts[categoryId] = (counts[categoryId] ?? 0) + 1;
+    }
+    return counts;
+  });
+});
+
+final allNotesCountProvider = StreamProvider<int>((ref) {
+  final repository = ref.watch(noteRepositoryProvider);
+  return repository
+      .watchNotes(filter: const CategoryFilter.all())
+      .map((notes) => notes.length);
+});
+
 final noteStreamProvider = StreamProvider.family<Note?, int>((ref, noteId) {
   final repository = ref.watch(noteRepositoryProvider);
   return repository.watchNoteById(noteId);

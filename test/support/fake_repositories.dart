@@ -136,6 +136,12 @@ class FakeNoteRepository implements NoteRepository {
   Future<Note> autosaveNote(Note note) => saveNote(note);
 
   @override
+  Stream<List<Note>> watchDeletedNotes({String query = ''}) async* {
+    yield _queryDeleted(query);
+    yield* _changes.stream.map((_) => _queryDeleted(query));
+  }
+
+  @override
   Future<Note> createDraft({int? categoryId}) async {
     final now = DateTime(2026, 4, 2, 9, 30);
     final created = Note(
@@ -196,6 +202,21 @@ class FakeNoteRepository implements NoteRepository {
       return;
     }
     await saveNote(note.copyWith(isDeleted: true));
+  }
+
+  @override
+  Future<void> restoreNote(int id) async {
+    final note = await getNoteById(id);
+    if (note == null) {
+      return;
+    }
+    await saveNote(note.copyWith(isDeleted: false));
+  }
+
+  @override
+  Future<void> permanentlyDeleteNote(int id) async {
+    _notes.removeWhere((note) => note.id == id);
+    _changes.add(null);
   }
 
   @override
@@ -267,6 +288,20 @@ class FakeNoteRepository implements NoteRepository {
       }
       return b.updatedAt.compareTo(a.updatedAt);
     });
+    return items;
+  }
+
+  List<Note> _queryDeleted(String query) {
+    var items = _notes.where((note) => note.isDeleted).toList(growable: false);
+    if (query.trim().isNotEmpty) {
+      items = items
+          .where(
+            (note) =>
+                note.summary.contains(query) || note.plainText.contains(query),
+          )
+          .toList(growable: false);
+    }
+    items.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return items;
   }
 }
