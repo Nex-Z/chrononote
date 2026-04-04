@@ -1,17 +1,22 @@
 import 'dart:async';
 
+import 'package:chrononote/app/app_router.dart';
+import 'package:chrononote/features/update/application/update_providers.dart';
+import 'package:chrononote/features/update/presentation/update_prompt.dart';
 import 'package:chrononote/shared/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _timer;
 
   @override
@@ -22,7 +27,37 @@ class _SplashScreenState extends State<SplashScreen> {
         return;
       }
       context.go('/notes');
+      unawaited(_checkUpdateAfterEnter());
     });
+  }
+
+  Future<void> _checkUpdateAfterEnter() async {
+    try {
+      final info = await ref.read(appUpdateServiceProvider).checkForUpdate();
+      if (!mounted || !info.hasUpdate) {
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 220));
+      final dialogContext = rootNavigatorKey.currentContext;
+      if (dialogContext == null || !dialogContext.mounted) {
+        return;
+      }
+      await showUpdatePrompt(
+        dialogContext,
+        info: info,
+        onOpenUrl: _openUrl,
+      );
+    } catch (_) {
+      // Silent on startup. Manual check in settings will surface errors.
+    }
+  }
+
+  Future<void> _openUrl(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) {
+      return;
+    }
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override

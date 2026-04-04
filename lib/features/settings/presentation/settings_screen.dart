@@ -1,6 +1,10 @@
+import 'package:chrononote/features/update/application/update_providers.dart';
+import 'package:chrononote/features/update/presentation/update_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _settingsOverlayStyle = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
@@ -13,12 +17,16 @@ const _settingsOverlayStyle = SystemUiOverlayStyle(
   systemNavigationBarContrastEnforced: false,
 );
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final statusBarHeight = MediaQuery.paddingOf(context).top;
+    final versionLabel = ref.watch(packageInfoProvider).maybeWhen(
+      data: (value) => 'v${value.version}',
+      orElse: () => null,
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _settingsOverlayStyle,
       child: Scaffold(
@@ -57,17 +65,26 @@ class SettingsScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(14, 8, 14, 40),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate.fixed([
-                      const _SettingsBlock(
+                      _SettingsBlock(
                         rows: [
-                          ('分享此应用给朋友', null),
-                          ('检查更新', 'v4.2.7'),
-                          ('界面语言', '跟随系统语言 ›'),
-                          ('问题反馈', '›'),
-                          ('法律信息', '›'),
+                          _SettingsRowData(title: '分享此应用给朋友'),
+                          _SettingsRowData(
+                            title: '检查更新',
+                            trailing: versionLabel,
+                            onTap: () => _handleCheckUpdate(context, ref),
+                          ),
+                          const _SettingsRowData(
+                            title: '界面语言',
+                            trailing: '跟随系统语言 ›',
+                          ),
+                          const _SettingsRowData(title: '问题反馈', trailing: '›'),
+                          const _SettingsRowData(title: '法律信息', trailing: '›'),
                         ],
                       ),
                       const SizedBox(height: 18),
-                      const _SettingsBlock(rows: [('隐私设置', '›')]),
+                      const _SettingsBlock(
+                        rows: [_SettingsRowData(title: '隐私设置', trailing: '›')],
+                      ),
                     ]),
                   ),
                 ),
@@ -78,12 +95,45 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _handleCheckUpdate(BuildContext context, WidgetRef ref) async {
+    try {
+      final info = await ref.read(appUpdateServiceProvider).checkForUpdate();
+      if (!context.mounted) {
+        return;
+      }
+      if (!info.hasUpdate) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('当前已经是最新版本')));
+        return;
+      }
+      await showUpdatePrompt(
+        context,
+        info: info,
+        onOpenUrl: (url) async {
+          final uri = Uri.tryParse(url);
+          if (uri == null) {
+            return;
+          }
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        },
+      );
+    } catch (error) {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('检查更新失败：$error')));
+    }
+  }
 }
 
 class _SettingsBlock extends StatelessWidget {
   const _SettingsBlock({required this.rows});
 
-  final List<(String, String?)> rows;
+  final List<_SettingsRowData> rows;
 
   @override
   Widget build(BuildContext context) {
@@ -105,26 +155,28 @@ class _SettingsBlock extends StatelessWidget {
           for (var i = 0; i < rows.length; i++) ...[
             SizedBox(
               height: 62,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        rows[i].$1,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: const Color(0xFF5B6072),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: rows[i].onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          rows[i].title,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(color: const Color(0xFF5B6072)),
                         ),
                       ),
-                    ),
-                    if (rows[i].$2 != null)
-                      Text(
-                        rows[i].$2!,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFF9A9A9A),
+                      if (rows[i].trailing != null)
+                        Text(
+                          rows[i].trailing!,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: const Color(0xFF9A9A9A)),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -135,4 +187,16 @@ class _SettingsBlock extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SettingsRowData {
+  const _SettingsRowData({
+    required this.title,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String? trailing;
+  final VoidCallback? onTap;
 }
