@@ -12,6 +12,7 @@ import 'package:chrononote/domain/models/note_image.dart';
 import 'package:chrononote/features/categories/presentation/category_sheet.dart';
 import 'package:chrononote/features/editor/presentation/editor_preview_panel.dart'
     show PreviewImageCard;
+import 'package:chrononote/features/share/presentation/share_note_preview_screen.dart';
 import 'package:chrononote/features/editor/presentation/editor_toolbar.dart';
 import 'package:chrononote/features/notes/application/notes_providers.dart';
 import 'package:chrononote/shared/theme/app_colors.dart';
@@ -379,6 +380,114 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     }
   }
 
+  Future<void> _showShareSheet(List<NoteImage> images) async {
+    if (_draft == null) {
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF9F7F2),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 52,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: AppColors.line,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text('分享便签', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 14),
+                InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    Navigator.of(this.context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ShareNotePreviewScreen(
+                          note: _draft!,
+                          images: images,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Ink(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.84),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: AppColors.line.withValues(alpha: 0.9),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2E4C6),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.image_outlined,
+                            color: AppColors.brown700,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '作为图片分享',
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(
+                                      color: AppColors.brown800,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '生成带预览样式的图片，可保存到相册或分享到其他应用',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: AppColors.textSub),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 16,
+                          color: AppColors.textSub,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _assignCategory(List<Category> categories) async {
     final categoryNoteCounts = ref.read(categoryNoteCountsProvider).maybeWhen(
       data: (value) => value,
@@ -457,10 +566,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('图片已插入当前便签')));
-  }
-
-  void _showPlaceholder(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _finishEditing() async {
@@ -1429,7 +1534,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             ),
                           ),
                           IconButton(
-                            onPressed: () => _showPlaceholder('分享能力首版先保留占位'),
+                            onPressed: () => _showShareSheet(images),
                             iconSize: 20,
                             visualDensity: VisualDensity.compact,
                             padding: const EdgeInsets.all(8),

@@ -146,7 +146,7 @@ class PreviewImageCard extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 curve: Curves.easeOutCubic,
                 width: cardWidth,
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(2),
@@ -154,7 +154,7 @@ class PreviewImageCard extends StatelessWidget {
                     color: isDragging
                         ? AppColors.gold500.withValues(alpha: 0.6)
                         : const Color(0xFFD9D5CC),
-                    width: isDragging ? 1.5 : 1,
+                    width: isDragging ? 1.2 : 0.7,
                   ),
                   boxShadow: [
                     BoxShadow(
