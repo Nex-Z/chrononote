@@ -204,7 +204,12 @@ class FakeNoteRepository implements NoteRepository {
     if (note == null) {
       return;
     }
-    await saveNote(note.copyWith(isPinned: !note.isPinned));
+    final index = _notes.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return;
+    }
+    _notes[index] = note.copyWith(isPinned: !note.isPinned);
+    _changes.add(null);
   }
 
   @override
@@ -213,7 +218,12 @@ class FakeNoteRepository implements NoteRepository {
     if (note == null) {
       return;
     }
-    await saveNote(note.copyWith(isStarred: !note.isStarred));
+    final index = _notes.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return;
+    }
+    _notes[index] = note.copyWith(isStarred: !note.isStarred);
+    _changes.add(null);
   }
 
   @override

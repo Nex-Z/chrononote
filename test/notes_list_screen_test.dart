@@ -81,6 +81,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(noteRepository.searchNotes('搜索'), completion(isNotEmpty));
-    expect((await noteRepository.getNoteById(1))?.isStarred, isTrue);
+    final note = await noteRepository.getNoteById(1);
+    expect(note?.isStarred, isTrue);
+    expect(note?.updatedAt, updatedAt);
+    expect(find.text(DateTimeUtils.formatDisplay(updatedAt)), findsOneWidget);
   });
 }

@@ -101,7 +101,14 @@ class SqfliteNoteRepository implements NoteRepository {
     if (note == null) {
       return;
     }
-    await _persistNote(note.copyWith(isPinned: !note.isPinned));
+    final db = await _database.instance;
+    await db.update(
+      'notes',
+      {'is_pinned': note.isPinned ? 0 : 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    _changeBus.notify();
   }
 
   @override
@@ -110,7 +117,14 @@ class SqfliteNoteRepository implements NoteRepository {
     if (note == null) {
       return;
     }
-    await _persistNote(note.copyWith(isStarred: !note.isStarred));
+    final db = await _database.instance;
+    await db.update(
+      'notes',
+      {'is_starred': note.isStarred ? 0 : 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    _changeBus.notify();
   }
 
   @override

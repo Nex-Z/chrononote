@@ -32,7 +32,14 @@ void main() {
     test('returns day count for older updates', () {
       expect(
         DateTimeUtils.formatRelative(DateTime(2026, 3, 31, 12, 0), now: now),
-        '3天前',
+        '星期二',
+      );
+    });
+
+    test('returns day count after one week', () {
+      expect(
+        DateTimeUtils.formatRelative(DateTime(2026, 3, 27, 12, 0), now: now),
+        '7天前',
       );
     });
   });

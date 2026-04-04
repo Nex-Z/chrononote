@@ -50,6 +50,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   static const double _editorTopInset = 18;
   static const double _editorBottomInset = 24;
   static const double _editorLeftInset = 30;
+  static const double _editorMetaSectionHeight = 44;
   static const double _imageRightInset = 10;
   static const double _imageCardVerticalInsets = 12;
   static const double _defaultImageAspectRatio = 16 / 10;
@@ -357,12 +358,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   Future<void> _toggleStar() async {
-    if (_draft == null) {
+    if (_draft?.id == null) {
       return;
     }
-    _draft = await ref
-        .read(noteRepositoryProvider)
-        .saveNote(_draft!.copyWith(isStarred: !_draft!.isStarred));
+    final repository = ref.read(noteRepositoryProvider);
+    await repository.toggleStar(_draft!.id!);
+    _draft = await repository.getNoteById(_draft!.id!);
     if (mounted) {
       setState(() {});
     }
@@ -1467,6 +1468,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           textScaler,
                         );
                         final canvasHeight = _editorCanvasHeight(paperMetrics);
+                        final paperMinHeight = math.max<double>(
+                          canvasHeight,
+                          constraints.maxHeight - _editorMetaSectionHeight,
+                        );
                         final sortedImages = [...images]
                           ..sort((a, b) => a.lineIndex.compareTo(b.lineIndex));
                         final editorChildren = <Widget>[
@@ -1589,7 +1594,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                 padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(
-                                    minHeight: canvasHeight,
+                                    minHeight: paperMinHeight,
                                   ),
                                   child: CustomPaint(
                                     painter: _PaperPainter(),

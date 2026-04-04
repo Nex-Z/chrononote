@@ -1,5 +1,5 @@
 name: chrononote
-description: "ChronoNote Android-first Flutter app."
+description: "时光便签 Android-first Flutter app."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -26,3 +26,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - docs/assets/app_icon_1024.png

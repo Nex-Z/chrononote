@@ -2,6 +2,15 @@ import 'package:intl/intl.dart';
 
 class DateTimeUtils {
   static final DateFormat _displayFormat = DateFormat('yyyy/M/d HH:mm');
+  static const List<String> _weekdayLabels = <String>[
+    '星期一',
+    '星期二',
+    '星期三',
+    '星期四',
+    '星期五',
+    '星期六',
+    '星期日',
+  ];
 
   static String formatDisplay(DateTime value) => _displayFormat.format(value);
 
@@ -28,6 +37,10 @@ class DateTimeUtils {
 
     if (dayDelta == 1) {
       return '昨天';
+    }
+
+    if (dayDelta < 7) {
+      return _weekdayLabels[value.weekday - 1];
     }
 
     return '$dayDelta天前';

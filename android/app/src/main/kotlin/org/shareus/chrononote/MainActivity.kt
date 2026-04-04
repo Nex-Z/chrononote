@@ -1,4 +1,4 @@
-package com.chrononote.chrononote
+package org.shareus.chrononote
 
 import io.flutter.embedding.android.FlutterActivity
 

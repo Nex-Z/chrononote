@@ -296,6 +296,12 @@ class _NoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final relativeTime = DateTimeUtils.formatRelative(note.updatedAt);
     final displayTime = DateTimeUtils.formatDisplay(note.updatedAt);
+    final metaTimeStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontSize: 12,
+      height: 1,
+      fontWeight: FontWeight.w400,
+      color: AppColors.textSub,
+    );
     final summaryStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
       color: AppColors.brown800,
       fontSize: 15,
@@ -312,16 +318,22 @@ class _NoteCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: Ink(
             decoration: BoxDecoration(
-              color: AppColors.card.withValues(alpha: 0.97),
+              color: const Color(0xFFF8F4EA),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.brown900.withValues(alpha: 0.08),
+                color: AppColors.brown900.withValues(alpha: 0.07),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.brown900.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  color: AppColors.brown900.withValues(alpha: 0.07),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  blurRadius: 0,
+                  offset: const Offset(0, 1),
+                  spreadRadius: -1,
                 ),
               ],
             ),
@@ -338,36 +350,17 @@ class _NoteCard extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      relativeTime,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            fontSize: 12,
-                                            height: 1,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.textSub,
-                                          ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        displayTime,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontSize: 11,
-                                              height: 1,
-                                              color: AppColors.textPlaceholder,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(text: relativeTime),
+                                      const TextSpan(text: '  '),
+                                      TextSpan(text: displayTime),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: metaTimeStyle,
                                 ),
                               ),
                               _NoteActionButton(
@@ -391,7 +384,12 @@ class _NoteCard extends StatelessWidget {
                           color: AppColors.line.withValues(alpha: 0.75),
                         ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                          padding: const EdgeInsets.fromLTRB(
+                            12,
+                            12,
+                            12,
+                            14,
+                          ),
                           child: Row(
                             children: [
                               Expanded(
@@ -432,66 +430,20 @@ class _NoteCardAccent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 40,
+      width: 24,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
             colors: [
-              const Color(0xFFF4EBDD).withValues(alpha: 0.98),
-              const Color(0xFFE7DAC3).withValues(alpha: 0.96),
+              const Color(0xFFFCF8F0),
+              const Color(0xFFF4EEDF),
             ],
           ),
           border: Border(
-            right: BorderSide(color: AppColors.line.withValues(alpha: 0.88)),
+            right: BorderSide(color: AppColors.line.withValues(alpha: 0.9)),
           ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: 6,
-              top: 0,
-              bottom: 0,
-              child: Container(
-                width: 1,
-                color: Colors.white.withValues(alpha: 0.55),
-              ),
-            ),
-            Positioned(
-              left: 10,
-              top: 15,
-              child: Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFFF9F4EC),
-                  border: Border.all(
-                    color: AppColors.line.withValues(alpha: 0.9),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.brown900.withValues(alpha: 0.06),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              left: 9,
-              right: 9,
-              top: 34,
-              child: Container(
-                height: 3,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

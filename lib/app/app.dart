@@ -12,7 +12,7 @@ class ChronoNoteApp extends ConsumerWidget {
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'ChronoNote',
+      title: '时光便签',
       theme: buildChronoTheme(),
       routerConfig: router,
     );

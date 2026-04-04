@@ -1,4 +1,3 @@
-import 'package:chrononote/shared/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -37,26 +36,12 @@ class SettingsScreen extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
-                  child: Stack(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          0,
-                          statusBarHeight + 16,
-                          0,
-                          16,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '设置',
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(color: const Color(0xFF5B6072)),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 8,
-                        top: statusBarHeight + 4,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: statusBarHeight + 4, bottom: 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
                         child: IconButton(
                           onPressed: context.pop,
                           icon: const Icon(
@@ -65,15 +50,13 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(14, 8, 14, 40),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate.fixed([
-                      const _SettingsBlock(rows: [('同步云端便签', null)]),
-                      const SizedBox(height: 18),
                       const _SettingsBlock(
                         rows: [
                           ('分享此应用给朋友', null),
@@ -85,23 +68,6 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                       const _SettingsBlock(rows: [('隐私设置', '›')]),
-                      const SizedBox(height: 18),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 10),
-                        child: Text(
-                          '关注我们',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: const Color(0xFFA4A7AC)),
-                        ),
-                      ),
-                      const _SettingsBlock(
-                        rows: [
-                          ('微信公众号', 'SmartisanTeam'),
-                          ('新浪微博', '@SmartisanOS'),
-                          ('锤子便签官方网站', 'www.snote.ink'),
-                        ],
-                        linkStyle: true,
-                      ),
                     ]),
                   ),
                 ),
@@ -115,10 +81,9 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class _SettingsBlock extends StatelessWidget {
-  const _SettingsBlock({required this.rows, this.linkStyle = false});
+  const _SettingsBlock({required this.rows});
 
   final List<(String, String?)> rows;
-  final bool linkStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -156,9 +121,7 @@ class _SettingsBlock extends StatelessWidget {
                       Text(
                         rows[i].$2!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: linkStyle
-                              ? AppColors.linkSoft
-                              : const Color(0xFF9A9A9A),
+                          color: const Color(0xFF9A9A9A),
                         ),
                       ),
                   ],
