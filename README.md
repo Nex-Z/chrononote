@@ -6,7 +6,7 @@
 
 - 应用名：时光便签
 - 包名：`org.shareus.chrononote`
-- 版本：`1.0.6`
+- 版本：`1.0.7`
 
 ## 技术栈
 
@@ -89,7 +89,7 @@ flutter build apk --release
 
 输出路径：
 
-- `build/app/outputs/flutter-apk/时光便签-v1.0.6.apk`
+- `build/app/outputs/flutter-apk/时光便签-v1.0.7.apk`
 
 ### Release AAB
 
@@ -99,7 +99,7 @@ flutter build appbundle --release
 
 输出路径：
 
-- `build/app/outputs/bundle/release/时光便签-v1.0.6.aab`
+- `build/app/outputs/bundle/release/时光便签-v1.0.7.aab`
 
 ### Android 签名说明
 
@@ -152,7 +152,7 @@ flutter test
    在 GitHub 仓库的 `Actions` 页面手动运行 `Android Release`
    这会执行检查、测试、打包并上传 workflow artifact，但不会自动创建 GitHub Release
 2. Tag 触发：
-   推送形如 `v1.0.6` 的 tag 后自动构建，并自动创建 GitHub Release
+   推送形如 `v1.0.7` 的 tag 后自动构建，并自动创建 GitHub Release
 
 ### Actions 会做什么
 
@@ -188,14 +188,14 @@ flutter test
 
 ```bash
 git push origin master
-git tag v1.0.6
-git push origin v1.0.6
+git tag v1.0.7
+git push origin v1.0.7
 ```
 
 推送后，GitHub Actions 会自动：
 
-- 打包 `时光便签-v1.0.6.apk`
-- 打包 `时光便签-v1.0.6.aab`
+- 打包 `时光便签-v1.0.7.apk`
+- 打包 `时光便签-v1.0.7.aab`
 - 创建对应版本的 GitHub Release
 - 把安装包和 AAB 附加到 Release
 
