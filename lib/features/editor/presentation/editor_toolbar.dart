@@ -32,7 +32,7 @@ class EditorToolbar extends StatelessWidget {
 
     return Container(
       color: const Color(0xFFF1DFAD),
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 6),
       child: SafeArea(
         top: false,
         child: Row(
@@ -110,7 +110,7 @@ class _ToolbarButton extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
           border: Border(
             right: BorderSide(
@@ -118,7 +118,7 @@ class _ToolbarButton extends StatelessWidget {
             ),
           ),
           color: active
-              ? AppColors.gold500.withValues(alpha: 0.12)
+              ? AppColors.gold500.withValues(alpha: 0.22)
               : Colors.transparent,
         ),
         child: Column(
@@ -126,19 +126,23 @@ class _ToolbarButton extends StatelessWidget {
           children: [
             Text(
               symbol,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFC08F4D),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: active
+                    ? AppColors.brown800
+                    : const Color(0xFFC08F4D),
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 1),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFC08F4D),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w400,
+                color: active
+                    ? AppColors.brown800
+                    : const Color(0xFFC08F4D),
               ),
             ),
           ],

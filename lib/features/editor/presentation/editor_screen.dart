@@ -696,27 +696,116 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     for (var index = 0; index < sortedImages.length; index += 1) {
       final image = sortedImages[index];
       final start = image.lineIndex.clamp(0, lines.length);
-      segments.add(
-        _EditorTextSegment(
-          id: 'slot-$index',
-          startLine: cursor,
-          endLine: start,
-          text: cursor < start ? _joinLines(lines.sublist(cursor, start)) : '',
-        ),
-      );
+      for (var lineIndex = cursor; lineIndex < start; lineIndex += 1) {
+        segments.add(
+          _EditorTextSegment(
+            id: 'line-$lineIndex',
+            startLine: lineIndex,
+            endLine: lineIndex + 1,
+            text: lines[lineIndex],
+          ),
+        );
+      }
       cursor = math.min(lines.length, start + image.placeholderLines);
     }
 
-    segments.add(
-      _EditorTextSegment(
-        id: 'slot-${sortedImages.length}',
-        startLine: cursor,
-        endLine: lines.length,
-        text: cursor < lines.length ? _joinLines(lines.sublist(cursor)) : '',
-      ),
-    );
+    for (var lineIndex = cursor; lineIndex < lines.length; lineIndex += 1) {
+      segments.add(
+        _EditorTextSegment(
+          id: 'line-$lineIndex',
+          startLine: lineIndex,
+          endLine: lineIndex + 1,
+          text: lines[lineIndex],
+        ),
+      );
+    }
+
+    if (segments.isEmpty) {
+      segments.add(
+        const _EditorTextSegment(
+          id: 'line-0',
+          startLine: 0,
+          endLine: 1,
+          text: '',
+        ),
+      );
+    }
 
     return segments;
+  }
+
+  EditorBlock _blockForLine(int lineIndex) {
+    if (_blocks.isEmpty) {
+      return const EditorBlock(type: EditorBlockType.paragraph, text: '');
+    }
+    return _blocks[lineIndex.clamp(0, _blocks.length - 1)];
+  }
+
+  TextStyle _editorTextStyleForBlock(BuildContext context, EditorBlock block) {
+    final base =
+        Theme.of(context).textTheme.bodyLarge?.copyWith(
+          fontSize: _editorFontSize,
+          height: _editorTextHeight,
+          fontWeight: block.isBold ? FontWeight.w700 : FontWeight.w400,
+          color: block.type == EditorBlockType.quote
+              ? AppColors.textSub
+              : AppColors.brown800,
+        ) ??
+        TextStyle(
+          fontSize: _editorFontSize,
+          height: _editorTextHeight,
+          fontWeight: block.isBold ? FontWeight.w700 : FontWeight.w400,
+          color: block.type == EditorBlockType.quote
+              ? AppColors.textSub
+              : AppColors.brown800,
+        );
+
+    if (block.type == EditorBlockType.title) {
+      return base.copyWith(fontSize: 21, height: 1.45);
+    }
+    return base;
+  }
+
+  TextAlign _textAlignForBlock(EditorBlock block) {
+    return block.alignment == EditorAlignment.center
+        ? TextAlign.center
+        : TextAlign.start;
+  }
+
+  Widget? _leadingForBlock(EditorBlock block) {
+    switch (block.type) {
+      case EditorBlockType.list:
+        return const Text(
+          '•',
+          style: TextStyle(
+            color: AppColors.brown700,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            height: 1,
+          ),
+        );
+      case EditorBlockType.todo:
+        return Icon(
+          block.checked
+              ? Icons.check_box_rounded
+              : Icons.check_box_outline_blank_rounded,
+          size: 17,
+          color: AppColors.brown700,
+        );
+      case EditorBlockType.quote:
+        return Text(
+          '﹁',
+          style: TextStyle(
+            color: AppColors.textSub.withValues(alpha: 0.9),
+            fontSize: 26,
+            height: 1.0,
+            fontWeight: FontWeight.w400,
+          ),
+        );
+      case EditorBlockType.paragraph:
+      case EditorBlockType.title:
+        return null;
+    }
   }
 
   int _currentLineIndex(List<_EditorTextSegment> segments) {
@@ -1275,10 +1364,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Widget _buildSegmentField({
     required _EditorTextSegment segment,
     required List<NoteImage> images,
-    required TextStyle editorTextStyle,
     required TextScaler textScaler,
     required double textWidth,
   }) {
+    final block = _blockForLine(segment.startLine);
+    final editorTextStyle = _editorTextStyleForBlock(context, block);
     final controller = _controllerForSegment(segment);
     final focusNode = _focusNodeForSegment(segment.id);
     final segmentBoxKey = _boxKeyForSegment(segment.id);
@@ -1303,6 +1393,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       math.max(6.0, guideVisualLine * _editorLineHeight),
       math.max(6.0, minHeight - 6),
     );
+    final leading = _leadingForBlock(block);
 
     return DragTarget<NoteImage>(
       onWillAcceptWithDetails: (_) => true,
@@ -1378,27 +1469,52 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             children: [
               ConstrainedBox(
                 constraints: BoxConstraints(minHeight: minHeight),
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
-                  maxLines: null,
-                  minLines: 1,
-                  strutStyle: const StrutStyle(
-                    fontSize: _editorFontSize,
-                    height: _editorTextHeight,
-                    forceStrutHeight: true,
-                  ),
-                  style: editorTextStyle,
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.zero,
-                    border: InputBorder.none,
-                    isCollapsed: true,
-                  ),
-                  onTap: () => _activeSegmentId = segment.id,
-                  onChanged: (value) =>
-                      _updateSegmentText(segment, value, images),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (leading != null) ...[
+                      SizedBox(
+                        width: block.type == EditorBlockType.quote ? 18 : 22,
+                        child: Align(
+                          alignment: block.type == EditorBlockType.quote
+                              ? Alignment.topLeft
+                              : Alignment.centerLeft,
+                          child: leading,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
+                        maxLines: null,
+                        minLines: 1,
+                        textAlign: _textAlignForBlock(block),
+                        strutStyle: StrutStyle(
+                          fontSize: editorTextStyle.fontSize,
+                          height: editorTextStyle.height,
+                          forceStrutHeight: true,
+                        ),
+                        style: editorTextStyle.copyWith(
+                          decoration: block.type == EditorBlockType.todo &&
+                                  block.checked
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                        decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.zero,
+                          border: InputBorder.none,
+                          isCollapsed: true,
+                        ),
+                        onTap: () => _activeSegmentId = segment.id,
+                        onChanged: (value) =>
+                            _updateSegmentText(segment, value, images),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Positioned.fill(
@@ -1598,7 +1714,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             _buildSegmentField(
                               segment: segments[index],
                               images: images,
-                              editorTextStyle: editorTextStyle,
                               textScaler: textScaler,
                               textWidth: textWidth,
                             ),

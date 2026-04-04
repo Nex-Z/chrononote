@@ -6,7 +6,7 @@
 
 - 应用名：时光便签
 - 包名：`org.shareus.chrononote`
-- 版本：`1.0.1`
+- 版本：`1.0.2`
 
 ## 技术栈
 
@@ -152,7 +152,7 @@ flutter test
    在 GitHub 仓库的 `Actions` 页面手动运行 `Android Release`
    这会执行检查、测试、打包并上传 workflow artifact，但不会自动创建 GitHub Release
 2. Tag 触发：
-   推送形如 `v1.0.1` 的 tag 后自动构建，并自动创建 GitHub Release
+   推送形如 `v1.0.2` 的 tag 后自动构建，并自动创建 GitHub Release
 
 ### Actions 会做什么
 
@@ -187,8 +187,8 @@ flutter test
 
 ```bash
 git push origin master
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
 推送后，GitHub Actions 会自动：
