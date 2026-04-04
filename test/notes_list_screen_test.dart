@@ -55,6 +55,9 @@ void main() {
   testWidgets('notes list renders and supports search plus star toggle', (
     tester,
   ) async {
+    final metaText =
+        '${DateTimeUtils.formatRelative(updatedAt)}  ${DateTimeUtils.formatDisplay(updatedAt)}';
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -69,8 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('需要搜索的内容'), findsOneWidget);
-    expect(find.text('3天前'), findsOneWidget);
-    expect(find.text(DateTimeUtils.formatDisplay(updatedAt)), findsOneWidget);
+    expect(find.text(metaText), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '搜索');
     await tester.pumpAndSettle();
@@ -84,6 +86,6 @@ void main() {
     final note = await noteRepository.getNoteById(1);
     expect(note?.isStarred, isTrue);
     expect(note?.updatedAt, updatedAt);
-    expect(find.text(DateTimeUtils.formatDisplay(updatedAt)), findsOneWidget);
+    expect(find.text(metaText), findsOneWidget);
   });
 }
