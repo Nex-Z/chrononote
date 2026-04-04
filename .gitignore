@@ -32,7 +32,10 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-docs/
+docs/*
+!docs/assets/
+docs/assets/*
+!docs/assets/app_icon_1024.png
 
 # Symbolication related
 app.*.symbols
