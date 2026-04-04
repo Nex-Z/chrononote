@@ -1,7 +1,3 @@
-import 'dart:convert';
-
-import 'package:chrononote/domain/models/editor_block.dart';
-import 'package:chrononote/shared/utils/summary_utils.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -27,7 +23,6 @@ class AppDatabase {
       version: 2,
       onCreate: (db, version) async {
         await _createSchema(db);
-        await _seedInitialData(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -93,70 +88,5 @@ class AppDatabase {
     await db.execute(
       'CREATE INDEX idx_note_images_note_id ON note_images(note_id)',
     );
-  }
-
-  Future<void> _seedInitialData(Database db) async {
-    final now = DateTime.now();
-    final createdAt = now.subtract(const Duration(days: 1)).toIso8601String();
-    final updatedAt = now.toIso8601String();
-
-    final workId = await db.insert('categories', {
-      'name': '工作',
-      'sort_order': 0,
-      'created_at': createdAt,
-      'updated_at': updatedAt,
-    });
-    final lifeId = await db.insert('categories', {
-      'name': '生活',
-      'sort_order': 1,
-      'created_at': createdAt,
-      'updated_at': updatedAt,
-    });
-
-    final notes = <Map<String, Object?>>[
-      {
-        'category_id': workId,
-        'plain_text':
-            '您好，为了更好处理您的问题，请您根据以下信息提前准备完整的申诉材料。\\nhttps://www.example.com/help\\n邮件申请会在 7-15 个工作日跟进处理。',
-        'is_pinned': 1,
-        'is_starred': 1,
-      },
-      {
-        'category_id': workId,
-        'plain_text':
-            '主板：铭瑄 B760M 终结者 AX211\\n显卡：RTX 5070\\n系统：Android 首版高仿排期确认。',
-        'is_pinned': 1,
-        'is_starred': 0,
-      },
-      {
-        'category_id': lifeId,
-        'plain_text': '考公，考研，校招（秋招 > 春招）\\n把每周复盘和错题整理到一个便签里。',
-        'is_pinned': 0,
-        'is_starred': 1,
-      },
-    ];
-
-    for (final note in notes) {
-      final text = note['plain_text']! as String;
-      final blocks = text
-          .split('\\n')
-          .map(
-            (line) => EditorBlock(type: EditorBlockType.paragraph, text: line),
-          )
-          .toList(growable: false);
-      await db.insert('notes', {
-        'category_id': note['category_id'],
-        'plain_text': text,
-        'summary': SummaryUtils.extractSummary(text),
-        'blocks_json': jsonEncode(
-          blocks.map((block) => block.toMap()).toList(),
-        ),
-        'is_pinned': note['is_pinned'],
-        'is_starred': note['is_starred'],
-        'is_deleted': 0,
-        'created_at': createdAt,
-        'updated_at': updatedAt,
-      });
-    }
   }
 }

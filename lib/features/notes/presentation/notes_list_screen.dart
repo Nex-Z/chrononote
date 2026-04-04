@@ -43,6 +43,14 @@ class NotesListScreen extends ConsumerWidget {
       data: (value) => value,
       orElse: () => 0,
     );
+    final starredNotesCount = ref.watch(starredNotesCountProvider).maybeWhen(
+      data: (value) => value,
+      orElse: () => 0,
+    );
+    final deletedNotesCount = ref.watch(deletedNotesCountProvider).maybeWhen(
+      data: (value) => value,
+      orElse: () => 0,
+    );
     final categories = categoriesAsync.valueOrNull ?? const [];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -75,6 +83,8 @@ class NotesListScreen extends ConsumerWidget {
                             categories: categories,
                             categoryNoteCounts: categoryNoteCounts,
                             allNotesCount: allNotesCount,
+                            starredNotesCount: starredNotesCount,
+                            deletedNotesCount: deletedNotesCount,
                             activeFilter: activeFilter,
                             onSelectFilter: (filter) {
                               return ref
@@ -93,8 +103,8 @@ class NotesListScreen extends ConsumerWidget {
                     6,
                   ),
                   child: Container(
-                    height: 26,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    height: 32,
+                    padding: const EdgeInsets.symmetric(horizontal: 11),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.84),
                       borderRadius: BorderRadius.circular(12),
@@ -104,7 +114,7 @@ class NotesListScreen extends ConsumerWidget {
                         const Icon(
                           Icons.search_rounded,
                           color: AppColors.textPlaceholder,
-                          size: 14,
+                          size: 15,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -123,7 +133,7 @@ class NotesListScreen extends ConsumerWidget {
                             ),
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  fontSize: 12,
+                                  fontSize: 12.5,
                                   height: 1,
                                   color: AppColors.textMain,
                                 ),
@@ -133,7 +143,7 @@ class NotesListScreen extends ConsumerWidget {
                               hintText: '快速搜索关键字',
                               hintStyle: TextStyle(
                                 color: AppColors.textPlaceholder,
-                                fontSize: 11,
+                                fontSize: 11.5,
                                 height: 1,
                               ),
                             ),
@@ -356,7 +366,7 @@ class _NoteCard extends StatelessWidget {
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 10, 6),
+                          padding: const EdgeInsets.fromLTRB(12, 7, 10, 5),
                           child: Row(
                             children: [
                               Expanded(
@@ -396,9 +406,9 @@ class _NoteCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
                             12,
+                            10,
                             12,
-                            12,
-                            14,
+                            11,
                           ),
                           child: Row(
                             children: [

@@ -16,6 +16,8 @@ Future<void> showCategorySheet({
   required List<Category> categories,
   Map<int, int> categoryNoteCounts = const <int, int>{},
   int allNotesCount = 0,
+  int starredNotesCount = 0,
+  int deletedNotesCount = 0,
   required CategoryFilter activeFilter,
   Future<void> Function(CategoryFilter filter)? onSelectFilter,
   Future<void> Function(Category? category)? onSelectCategory,
@@ -30,6 +32,8 @@ Future<void> showCategorySheet({
         categories: categories,
         categoryNoteCounts: categoryNoteCounts,
         allNotesCount: allNotesCount,
+        starredNotesCount: starredNotesCount,
+        deletedNotesCount: deletedNotesCount,
         activeFilter: activeFilter,
         ref: ref,
         onSelectFilter: onSelectFilter,
@@ -45,6 +49,8 @@ class _CategorySheet extends StatefulWidget {
     required this.categories,
     required this.categoryNoteCounts,
     required this.allNotesCount,
+    required this.starredNotesCount,
+    required this.deletedNotesCount,
     required this.activeFilter,
     required this.ref,
     this.onSelectFilter,
@@ -55,6 +61,8 @@ class _CategorySheet extends StatefulWidget {
   final List<Category> categories;
   final Map<int, int> categoryNoteCounts;
   final int allNotesCount;
+  final int starredNotesCount;
+  final int deletedNotesCount;
   final CategoryFilter activeFilter;
   final WidgetRef ref;
   final Future<void> Function(CategoryFilter filter)? onSelectFilter;
@@ -108,8 +116,8 @@ class _CategorySheetState extends State<_CategorySheet> {
                 },
               ),
               _StaticSheetItem(
-                title: '加星便签',
-                count: null,
+                title: '收藏标签',
+                count: widget.starredNotesCount,
                 trailing: widget.activeFilter.isStarred ? '✓' : null,
                 onTap: () async {
                   await widget.onSelectFilter?.call(
@@ -120,7 +128,7 @@ class _CategorySheetState extends State<_CategorySheet> {
               ),
               _StaticSheetItem(
                 title: '回收站',
-                count: null,
+                count: widget.deletedNotesCount,
                 trailing: '›',
                 onTap: () {
                   final router = GoRouter.of(context);

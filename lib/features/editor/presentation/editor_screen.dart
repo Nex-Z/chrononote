@@ -50,7 +50,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   static const double _editorLineHeight = _editorFontSize * _editorTextHeight;
   static const double _editorTopInset = 18;
   static const double _editorBottomInset = 24;
-  static const double _editorLeftInset = 30;
+  static const double _editorLeftInset = 28;
   static const double _editorMetaSectionHeight = 44;
   static const double _imageRightInset = 10;
   static const double _imageCardVerticalInsets = 12;
@@ -1605,8 +1605,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             if (index < sortedImages.length &&
                                 _draggingImageId != sortedImages[index].id)
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  30,
+                                padding: EdgeInsets.fromLTRB(
+                                  _editorLeftInset,
                                   0,
                                   10,
                                   0,
@@ -1920,7 +1920,7 @@ class _PaperPainter extends CustomPainter {
 
     const lineHeight = _EditorScreenState._editorLineHeight;
     const topInset = _EditorScreenState._editorTopInset;
-    const leftGuide = _EditorScreenState._editorLeftInset - 8;
+    const leftGuide = _EditorScreenState._editorLeftInset - 10;
 
     for (double y = topInset + lineHeight; y < size.height; y += lineHeight) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), guidePaint);

@@ -49,6 +49,18 @@ final allNotesCountProvider = StreamProvider<int>((ref) {
       .map((notes) => notes.length);
 });
 
+final starredNotesCountProvider = StreamProvider<int>((ref) {
+  final repository = ref.watch(noteRepositoryProvider);
+  return repository
+      .watchNotes(filter: const CategoryFilter.starred())
+      .map((notes) => notes.length);
+});
+
+final deletedNotesCountProvider = StreamProvider<int>((ref) {
+  final repository = ref.watch(noteRepositoryProvider);
+  return repository.watchDeletedNotes().map((notes) => notes.length);
+});
+
 final noteStreamProvider = StreamProvider.family<Note?, int>((ref, noteId) {
   final repository = ref.watch(noteRepositoryProvider);
   return repository.watchNoteById(noteId);
