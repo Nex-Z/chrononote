@@ -76,7 +76,7 @@ jobs:
           echo "RELEASE_NAME=时光便签 ${GITHUB_REF_NAME}" >> $GITHUB_ENV
 
       - name: Upload Android artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: chrononote-android-release
           path: |
