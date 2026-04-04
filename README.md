@@ -150,6 +150,7 @@ flutter test
 
 1. 手动触发：
    在 GitHub 仓库的 `Actions` 页面手动运行 `Android Release`
+   这会执行检查、测试、打包并上传 workflow artifact，但不会自动创建 GitHub Release
 2. Tag 触发：
    推送形如 `v1.0.0` 的 tag 后自动构建，并自动创建 GitHub Release
 
@@ -185,6 +186,7 @@ flutter test
 ### Tag 发版示例
 
 ```bash
+git push origin master
 git tag v1.0.0
 git push origin v1.0.0
 ```
