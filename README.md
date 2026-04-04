@@ -69,6 +69,62 @@ flutter pub get
 flutter run
 ```
 
+## 本地打包
+
+### Debug 包
+
+```bash
+flutter build apk --debug
+```
+
+输出路径：
+
+- `build/app/outputs/flutter-apk/app-debug.apk`
+
+### Release APK
+
+```bash
+flutter build apk --release
+```
+
+输出路径：
+
+- `build/app/outputs/flutter-apk/app-release.apk`
+
+### Release AAB
+
+```bash
+flutter build appbundle --release
+```
+
+输出路径：
+
+- `build/app/outputs/bundle/release/app-release.aab`
+
+### Android 签名说明
+
+当前工程已经支持两种 release 签名模式：
+
+1. 本地没有配置正式签名时：
+   会回退使用 debug signing，仅用于内部测试和功能验证。
+2. 本地存在 `android/key.properties` 时：
+   会自动使用正式 keystore 对 release APK/AAB 签名。
+
+`android/key.properties` 格式如下：
+
+```properties
+storeFile=upload-keystore.jks
+storePassword=你的_keystore_密码
+keyAlias=你的_alias
+keyPassword=你的_key_密码
+```
+
+说明：
+
+- `storeFile` 路径相对于 `android/` 目录。
+- 例如你可以把 keystore 放在 `android/upload-keystore.jks`。
+- 不要把 keystore 和 `key.properties` 提交到仓库。
+
 ## 检查与测试
 
 ```bash
@@ -83,6 +139,62 @@ flutter test
 - `test/notes_list_screen_test.dart`
 - `test/recycle_bin_repository_test.dart`
 - `test/summary_utils_test.dart`
+
+## GitHub Actions 打包发版
+
+仓库已包含工作流：
+
+- `.github/workflows/android-release.yml`
+
+支持两种触发方式：
+
+1. 手动触发：
+   在 GitHub 仓库的 `Actions` 页面手动运行 `Android Release`
+2. Tag 触发：
+   推送形如 `v1.0.0` 的 tag 后自动构建，并自动创建 GitHub Release
+
+### Actions 会做什么
+
+- 执行 `flutter pub get`
+- 执行 `flutter analyze`
+- 执行 `flutter test`
+- 构建 release APK
+- 构建 release AAB
+- 上传构建产物为 workflow artifact
+- 如果是 tag 触发，则自动发布 GitHub Release
+
+### GitHub Secrets
+
+如果你希望 Actions 生成正式签名的 release 包，请在仓库 `Settings > Secrets and variables > Actions` 中配置以下 secrets：
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_STORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+其中：
+
+- `ANDROID_KEYSTORE_BASE64` 是你的 `.jks` / `.keystore` 文件经过 Base64 编码后的文本
+- workflow 会在运行时自动还原 keystore，并生成 `android/key.properties`
+
+如果这些 secrets 没有配置：
+
+- workflow 仍然可以构建 release 包
+- 但会回退到 debug signing，仅适合测试，不建议直接对外发版
+
+### Tag 发版示例
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+推送后，GitHub Actions 会自动：
+
+- 打包 `app-release.apk`
+- 打包 `app-release.aab`
+- 创建对应版本的 GitHub Release
+- 把安装包和 AAB 附加到 Release
 
 ## 编码要求
 
