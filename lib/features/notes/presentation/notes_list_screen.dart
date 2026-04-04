@@ -73,26 +73,24 @@ class NotesListScreen extends ConsumerWidget {
                 _ListTopBar(
                   title: activeFilter.label ?? '全部便签',
                   onOpenSettings: () => context.push('/settings'),
-                  onOpenFolders: categories.isEmpty
-                      ? null
-                      : () {
-                          showCategorySheet(
-                            context: context,
-                            ref: ref,
-                            mode: CategorySheetMode.filter,
-                            categories: categories,
-                            categoryNoteCounts: categoryNoteCounts,
-                            allNotesCount: allNotesCount,
-                            starredNotesCount: starredNotesCount,
-                            deletedNotesCount: deletedNotesCount,
-                            activeFilter: activeFilter,
-                            onSelectFilter: (filter) {
-                              return ref
-                                  .read(categoryRepositoryProvider)
-                                  .setActiveCategory(filter);
-                            },
-                          );
-                        },
+                  onOpenFolders: () {
+                    showCategorySheet(
+                      context: context,
+                      ref: ref,
+                      mode: CategorySheetMode.filter,
+                      categories: categories,
+                      categoryNoteCounts: categoryNoteCounts,
+                      allNotesCount: allNotesCount,
+                      starredNotesCount: starredNotesCount,
+                      deletedNotesCount: deletedNotesCount,
+                      activeFilter: activeFilter,
+                      onSelectFilter: (filter) {
+                        return ref
+                            .read(categoryRepositoryProvider)
+                            .setActiveCategory(filter);
+                      },
+                    );
+                  },
                   onCreate: () => _createNote(context, ref, activeFilter),
                 ),
                 Padding(
@@ -157,7 +155,19 @@ class NotesListScreen extends ConsumerWidget {
                   child: notesAsync.when(
                     data: (notes) {
                       if (notes.isEmpty) {
-                        return const _EmptyNotesView();
+                        final searchQuery = ref.watch(notesSearchQueryProvider);
+                        final hasAnyNotes = allNotesCount > 0;
+                        final isFiltering =
+                            searchQuery.trim().isNotEmpty ||
+                            !activeFilter.isAll;
+                        return _EmptyNotesView(
+                          title: hasAnyNotes && isFiltering
+                              ? '当前筛选下还没有便签'
+                              : '还没有任何便签',
+                          description: hasAnyNotes && isFiltering
+                              ? '试试切换到其他分类，或者换个搜索词看看。'
+                              : '写下第一条内容，时光便签会从这里开始。'
+                        );
                       }
                       return ListView.separated(
                         padding: const EdgeInsets.fromLTRB(
@@ -505,7 +515,13 @@ class _NoteActionButton extends StatelessWidget {
 }
 
 class _EmptyNotesView extends StatelessWidget {
-  const _EmptyNotesView();
+  const _EmptyNotesView({
+    required this.title,
+    required this.description,
+  });
+
+  final String title;
+  final String description;
 
   @override
   Widget build(BuildContext context) {
@@ -521,10 +537,10 @@ class _EmptyNotesView extends StatelessWidget {
               color: AppColors.brown700.withValues(alpha: 0.45),
             ),
             const SizedBox(height: 16),
-            Text('还没有符合条件的便签', style: Theme.of(context).textTheme.titleMedium),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(
-              '新建一条，或者换个搜索词试试。',
+              description,
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(color: AppColors.textSub),

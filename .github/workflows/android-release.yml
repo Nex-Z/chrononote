@@ -68,6 +68,18 @@ jobs:
       - name: Build release App Bundle
         run: flutter build appbundle --release
 
+      - name: Prepare artifact filenames
+        shell: bash
+        run: |
+          APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | cut -d+ -f1)
+          APK_NAME="时光便签-v${APP_VERSION}.apk"
+          AAB_NAME="时光便签-v${APP_VERSION}.aab"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/${APK_NAME}"
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/chrononote-latest.apk
+          cp build/app/outputs/bundle/release/app-release.aab "build/app/outputs/bundle/release/${AAB_NAME}"
+          echo "APK_NAME=${APK_NAME}" >> $GITHUB_ENV
+          echo "AAB_NAME=${AAB_NAME}" >> $GITHUB_ENV
+
       - name: Prepare release metadata
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -80,8 +92,9 @@ jobs:
         with:
           name: chrononote-android-release
           path: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/${{ env.APK_NAME }}
+            build/app/outputs/flutter-apk/chrononote-latest.apk
+            build/app/outputs/bundle/release/${{ env.AAB_NAME }}
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -91,5 +104,6 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           generate_release_notes: true
           files: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/${{ env.APK_NAME }}
+            build/app/outputs/flutter-apk/chrononote-latest.apk
+            build/app/outputs/bundle/release/${{ env.AAB_NAME }}

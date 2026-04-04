@@ -26,10 +26,9 @@ class AppUpdateService {
   Future<AppUpdateInfo> checkForUpdate() async {
     final packageInfo = await PackageInfo.fromPlatform();
     final currentVersion = packageInfo.version;
-    final release = await _fetchLatestRelease();
-    final latestVersion = _normalizeVersion(release['tag_name'] as String? ?? '');
-    final releaseUrl = release['html_url'] as String? ?? _fallbackReleaseUrl;
-    final downloadUrl = _resolveDownloadUrl(release) ?? releaseUrl;
+    final latestVersion = await _fetchLatestVersion();
+    final releaseUrl = _fallbackReleaseUrl;
+    final downloadUrl = _latestApkUrl;
 
     return AppUpdateInfo(
       currentVersion: currentVersion,
@@ -40,7 +39,16 @@ class AppUpdateService {
     );
   }
 
-  Future<Map<String, dynamic>> _fetchLatestRelease() async {
+  Future<String> _fetchLatestVersion() async {
+    try {
+      final release = await _fetchLatestReleaseFromApi();
+      return _normalizeVersion(release['tag_name'] as String? ?? '');
+    } catch (_) {
+      return _fetchLatestVersionFromRedirect();
+    }
+  }
+
+  Future<Map<String, dynamic>> _fetchLatestReleaseFromApi() async {
     final client = HttpClient();
     try {
       final request = await client.getUrl(
@@ -63,20 +71,27 @@ class AppUpdateService {
     }
   }
 
-  String? _resolveDownloadUrl(Map<String, dynamic> release) {
-    final assets = release['assets'];
-    if (assets is List) {
-      for (final asset in assets) {
-        if (asset is! Map<String, dynamic>) {
-          continue;
-        }
-        final name = asset['name'] as String? ?? '';
-        if (name.toLowerCase().endsWith('.apk')) {
-          return asset['browser_download_url'] as String?;
-        }
+  Future<String> _fetchLatestVersionFromRedirect() async {
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse(_fallbackReleaseUrl));
+      request.followRedirects = false;
+      request.headers.set(HttpHeaders.userAgentHeader, 'ChronoNoteApp/1.0');
+      final response = await request.close().timeout(const Duration(seconds: 6));
+      final location = response.headers.value(HttpHeaders.locationHeader);
+      if (location == null || location.isEmpty) {
+        throw const HttpException('Missing GitHub redirect location.');
       }
+      final uri = Uri.parse(location);
+      final lastSegment = uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;
+      final version = _normalizeVersion(lastSegment);
+      if (version.isEmpty) {
+        throw const FormatException('Unexpected release redirect.');
+      }
+      return version;
+    } finally {
+      client.close(force: true);
     }
-    return null;
   }
 
   String _normalizeVersion(String version) {
@@ -105,4 +120,7 @@ class AppUpdateService {
 
   String get _fallbackReleaseUrl =>
       'https://github.com/$_owner/$_repo/releases/latest';
+
+  String get _latestApkUrl =>
+      'https://github.com/$_owner/$_repo/releases/latest/download/chrononote-latest.apk';
 }
