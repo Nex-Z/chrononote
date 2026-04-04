@@ -47,3 +47,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/*.jks
+/android/*.keystore
+/android/key.properties
+/android/release-signing.local.md
